@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project Norven — Browser Test</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; overflow: hidden; background: #080b12; color: #eef3ff; }
+    #hud { position: fixed; z-index: 2; top: 16px; left: 16px; max-width: min(430px, calc(100vw - 32px)); padding: 14px 16px; border: 1px solid #34435d; border-radius: 14px; background: #101827eF; }
+    h1 { margin: 0 0 6px; font-size: 19px; letter-spacing: .08em; }
+    p { margin: 5px 0; color: #c4d0e4; font-size: 13px; line-height: 1.45; }
+    #status { color: #8ee6c0; font-weight: 650; }
+    #help { color: #9eacc3; }
+    #error { color: #ffb0a9; }
+    #reticle { position: fixed; z-index: 1; left: 50%; top: 50%; width: 5px; height: 5px; border-radius: 50%; background: #d8e7ff; transform: translate(-50%,-50%); pointer-events: none; }
+    a { color: #9fc7ff; }
+  </style>
+</head>
+<body>
+  <section id="hud">
+    <h1>PROJECT NORVEN</h1>
+    <p>Browser prototype · 3D arena and XR tracking check</p>
+    <p id="status">Starting 3D scene…</p>
+    <p id="help">Desktop: click the scene, use WASD to move and mouse to look. VR: choose “Enter VR” when it appears.</p>
+    <p id="error"></p>
+  </section>
+  <div id="reticle"></div>
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+    import { VRButton } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/webxr/VRButton.js';
+
+    const status = document.querySelector('#status');
+    const error = document.querySelector('#error');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x080b12);
+    scene.fog = new THREE.Fog(0x080b12, 18, 48);
+
+    const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 100);
+    camera.position.set(0, 1.65, 6);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.xr.enabled = true;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    document.body.appendChild(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xb9d7ff, 0x20283a, 2.0));
+    const key = new THREE.DirectionalLight(0xffffff, 2.2);
+    key.position.set(-4, 9, 5);
+    scene.add(key);
+
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(36, 36),
+      new THREE.MeshStandardMaterial({ color: 0x202a3b, roughness: 0.92 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.03;
+    scene.add(floor);
+
+    const grid = new THREE.GridHelper(36, 36, 0x48617f, 0x29384e);
+    grid.position.y = 0.005;
+    scene.add(grid);
+
+    const arena = new THREE.Group();
+    scene.add(arena);
+    const platformMat = new THREE.MeshStandardMaterial({ color: 0x344a68, roughness: 0.7 });
+    const accentMat = new THREE.MeshStandardMaterial({ color: 0x38b9d5, emissive: 0x063440, roughness: 0.4 });
+    function box(x, y, z, sx, sy, sz, material = platformMat) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), material);
+      mesh.position.set(x, y, z);
+      arena.add(mesh);
+      return mesh;
+    }
+    box(0, 0.35, -5, 3.2, 0.7, 1.2);
+    box(-4, 0.65, -2, 1.3, 1.3, 1.3);
+    box(4, 0.9, -3, 1.5, 1.8, 1.5);
+    box(0, 1.15, -9, 2.4, 2.3, 0.45, accentMat);
+
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(1.05, 0.07, 12, 48),
+      new THREE.MeshStandardMaterial({ color: 0xff536c, emissive: 0x50101e, roughness: 0.4 })
+    );
+    ring.position.set(0, 2.0, -8.72);
+    arena.add(ring);
+
+    const handSpheres = [];
+    const controllers = [];
+    for (let i = 0; i < 2; i++) {
+      const controller = renderer.xr.getController(i);
+      const marker = new THREE.Mesh(
+        new THREE.SphereGeometry(0.09, 16, 12),
+        new THREE.MeshStandardMaterial({ color: i === 0 ? 0x58c8ff : 0xff6b82, emissive: i === 0 ? 0x082b45 : 0x45101d })
+      );
+      controller.add(marker);
+      scene.add(controller);
+      controllers.push(controller);
+      handSpheres.push(marker);
+    }
+
+    const vrButton = VRButton.createButton(renderer);
+    document.body.appendChild(vrButton);
+    renderer.xr.addEventListener('sessionstart', () => {
+      status.textContent = 'VR session active — checking headset and controller tracking.';
+      document.querySelector('#help').textContent = 'Look around the arena. Blue and red markers represent the two controllers when tracked.';
+    });
+    renderer.xr.addEventListener('sessionend', () => {
+      status.textContent = 'VR session ended. Desktop preview is ready.';
+    });
+
+    const keys = new Set();
+    addEventListener('keydown', e => keys.add(e.code));
+    addEventListener('keyup', e => keys.delete(e.code));
+    let yaw = 0;
+    let pitch = 0;
+    let dragging = false;
+    renderer.domElement.addEventListener('click', () => {
+      if (!renderer.xr.isPresenting && renderer.domElement.requestPointerLock) renderer.domElement.requestPointerLock();
+    });
+    addEventListener('pointerlockchange', () => { dragging = document.pointerLockElement === renderer.domElement; });
+    addEventListener('mousemove', e => {
+      if (!dragging || renderer.xr.isPresenting) return;
+      yaw -= e.movementX * 0.002;
+      pitch = THREE.MathUtils.clamp(pitch - e.movementY * 0.002, -1.25, 1.25);
+      camera.rotation.set(pitch, yaw, 0, 'YXZ');
+    });
+
+    if ('xr' in navigator) {
+      navigator.xr.isSessionSupported('immersive-vr').then(supported => {
+        status.textContent = supported ? '3D scene ready — VR is supported by this browser.' : '3D scene ready — this browser did not report immersive VR support.';
+      }).catch(() => { status.textContent = '3D scene ready — VR capability could not be checked.'; });
+    } else {
+      status.textContent = '3D scene ready — WebXR is not available in this browser.';
+    }
+
+    const clock = new THREE.Clock();
+    function animate() {
+      const dt = Math.min(clock.getDelta(), 0.05);
+      if (!renderer.xr.isPresenting) {
+        const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+        const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+        const move = new THREE.Vector3();
+        if (keys.has('KeyW')) move.add(forward);
+        if (keys.has('KeyS')) move.sub(forward);
+        if (keys.has('KeyD')) move.add(right);
+        if (keys.has('KeyA')) move.sub(right);
+        if (move.lengthSq() > 0) camera.position.addScaledVector(move.normalize(), 3.2 * dt);
+        camera.position.y = 1.65;
+      }
+      renderer.render(scene, camera);
+    }
+    renderer.setAnimationLoop(animate);
+    addEventListener('resize', () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+  </script>
+</body>
+</html>

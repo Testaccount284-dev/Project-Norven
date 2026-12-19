@@ -1,7 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://Scripts/XR/xr_bootstrap.gd" id="1_bootstrap"]
 [ext_resource type="Script" path="res://Scripts/XR/player_rig.gd" id="2_player_rig"]
+[ext_resource type="Script" path="res://Scripts/Movement/arm_swing_locomotion.gd" id="3_locomotion"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
 size = Vector2(8, 8)
@@ -42,3 +43,6 @@ tracker = &"left_hand"
 
 [node name="RightHand" type="XRController3D" parent="PlayerOrigin"]
 tracker = &"right_hand"
+
+[node name="ArmSwingLocomotion" type="Node3D" parent="PlayerOrigin"]
+script = ExtResource("3_locomotion")

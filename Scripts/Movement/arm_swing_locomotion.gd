@@ -37,8 +37,11 @@ func _physics_process(delta: float) -> void:
 		smoothed_velocity = Vector3.ZERO
 		return
 
-	var left_position := left_hand.global_position
-	var right_position := right_hand.global_position
+	# Use controller positions local to the XR origin. Moving the origin then
+	# won't be counted as extra controller movement on the next physics frame.
+	var left_position := left_hand.position
+	var right_position := right_hand.position
+
 	if not have_previous_samples:
 		previous_left = left_position
 		previous_right = right_position

@@ -21,9 +21,9 @@
 <body>
   <section id="hud">
     <h1>PROJECT NORVEN</h1>
-    <p>Browser prototype · 3D arena and XR tracking check</p>
+    <p>Browser prototype · 3D arena and arm-swing test</p>
     <p id="status">Starting 3D scene…</p>
-    <p id="help">Desktop: click the scene, use WASD to move and mouse to look. VR: choose “Enter VR” when it appears.</p>
+    <p id="help">Desktop: click the scene, use WASD to move and mouse to look. VR: choose “Enter VR”, then keep your hands low and sweep them backward to move.</p>
     <p id="error"></p>
   </section>
   <div id="reticle"></div>
@@ -91,7 +91,7 @@
     const handSpheres = [];
     const controllers = [];
     for (let i = 0; i < 2; i++) {
-      const controller = renderer.xr.getController(i);
+      const controller = renderer.xr.getControllerGrip(i);
       const marker = new THREE.Mesh(
         new THREE.SphereGeometry(0.09, 16, 12),
         new THREE.MeshStandardMaterial({ color: i === 0 ? 0x58c8ff : 0xff6b82, emissive: i === 0 ? 0x082b45 : 0x45101d })

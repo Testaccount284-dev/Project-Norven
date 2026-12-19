@@ -1,12 +1,40 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://Scripts/XR/xr_bootstrap.gd" id="1_bootstrap"]
+[ext_resource type="Script" path="res://Scripts/XR/player_rig.gd" id="2_player_rig"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+size = Vector2(8, 8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(8, 0.2, 8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor"]
+albedo_color = Color(0.12, 0.14, 0.18, 1)
 
 [node name="NorvenXRTest" type="Node3D"]
 script = ExtResource("1_bootstrap")
 
+[node name="WorldEnvironmentRoot" type="Node3D" parent="."]
+
+[node name="FloorVisual" type="MeshInstance3D" parent="WorldEnvironmentRoot"]
+position = Vector3(0, -0.1, 0)
+mesh = SubResource("PlaneMesh_floor")
+surface_material_override/0 = SubResource("StandardMaterial3D_floor")
+
+[node name="FloorBody" type="StaticBody3D" parent="WorldEnvironmentRoot"]
+
+[node name="FloorCollision" type="CollisionShape3D" parent="WorldEnvironmentRoot/FloorBody"]
+position = Vector3(0, -0.1, 0)
+shape = SubResource("BoxShape3D_floor")
+
+[node name="Sun" type="DirectionalLight3D" parent="WorldEnvironmentRoot"]
+rotation = Vector3(-0.8, -0.5, 0)
+light_energy = 0.8
+
 [node name="PlayerOrigin" type="XROrigin3D" parent="."]
- 
+script = ExtResource("2_player_rig")
+
 [node name="HeadCamera" type="XRCamera3D" parent="PlayerOrigin"]
 
 [node name="LeftHand" type="XRController3D" parent="PlayerOrigin"]

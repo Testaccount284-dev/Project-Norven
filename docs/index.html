@@ -23,7 +23,7 @@
     <h1>PROJECT NORVEN</h1>
     <p>Browser prototype · 3D arena and arm-swing test</p>
     <p id="status">Starting 3D scene…</p>
-    <p id="help">Desktop: click the scene, use WASD to move and mouse to look. VR: choose “Enter VR”, then keep your hands low and sweep them backward to move.</p>
+    <p id="help">Desktop: click the scene, use WASD to move and mouse to look. VR: choose “Enter VR”, lower your hands near the floor, then sweep them backward to move forward.</p>
     <p id="error"></p>
   </section>
   <div id="reticle"></div>
@@ -140,7 +140,7 @@
     document.body.appendChild(vrButton);
     renderer.xr.addEventListener('sessionstart', () => {
       status.textContent = 'VR active — arm-swing movement enabled.';
-      document.querySelector('#help').textContent = 'Lower your controllers close to the virtual floor until the matching ring lights up. Then sweep backward gently to push forward. The virtual forearms follow your tracked controllers.';
+      document.querySelector('#help').textContent = 'Keep your hands near the floor. Sweep them backward to push forward; bring them forward again to reset. The view stays level to avoid a sudden forced drop.';
       previousHandsReady = false;
     });
     renderer.xr.addEventListener('sessionend', () => {
@@ -174,9 +174,10 @@
 
     const handPrevious = [new THREE.Vector3(), new THREE.Vector3()];
     let previousHandsReady = false;
-    const floorContactHeight = 0.22; // hand centre within 22 cm of the floor
-    const movementScale = 1.8;
-    const maxMovePerFrame = 0.12;
+    const floorContactHeight = 0.38; // forgiving contact zone above the floor
+    const movementScale = 3.6;
+    const maxMoveSpeed = 2.4; // metres per second
+    const handDeadzone = 0.012;
 
     const clock = new THREE.Clock();
     function animate() {
@@ -201,15 +202,17 @@
           handPositions.forEach((p, i) => {
             const delta = p.clone().sub(handPrevious[i]);
             handPrevious[i].copy(p);
-            // Only hands close to the floor can push the player.
+            // Only a hand in the floor-contact zone can propel the player.
+            // Moving a hand backward (+Z) pushes the player forward (-Z).
             if (p.y <= floorContactHeight) {
-              push.x += delta.x;
-              push.z += delta.z;
+              const horizontal = new THREE.Vector3(delta.x, 0, delta.z);
+              if (horizontal.length() > handDeadzone) push.add(horizontal);
             }
           });
-          // A backward hand sweep pushes the player forward.
-          const step = new THREE.Vector3(push.x, 0, push.z).multiplyScalar(movementScale);
-          if (step.length() > maxMovePerFrame) step.setLength(maxMovePerFrame);
+          // Oppose the hand sweep: backward arm motion propels the player forward.
+          const step = push.multiplyScalar(-movementScale);
+          const maxStep = maxMoveSpeed * dt;
+          if (step.length() > maxStep) step.setLength(maxStep);
           playerRig.position.add(step);
         }
       } else {

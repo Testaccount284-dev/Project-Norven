@@ -1,0 +1,16 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/XR/xr_bootstrap.gd" id="1_bootstrap"]
+
+[node name="NorvenXRTest" type="Node3D"]
+script = ExtResource("1_bootstrap")
+
+[node name="PlayerOrigin" type="XROrigin3D" parent="."]
+ 
+[node name="HeadCamera" type="XRCamera3D" parent="PlayerOrigin"]
+
+[node name="LeftHand" type="XRController3D" parent="PlayerOrigin"]
+tracker = &"left_hand"
+
+[node name="RightHand" type="XRController3D" parent="PlayerOrigin"]
+tracker = &"right_hand"

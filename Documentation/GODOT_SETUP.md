@@ -35,10 +35,13 @@ Do not assume a desktop OpenXR run proves Android/Quest compatibility. Validate 
 
 ## Current test scene
 
-The main scene is `Scenes/xr_test_scene.tscn`. It contains:
-- An OpenXR startup script.
+The main scene is `Scenes/xr_test_scene.tscn`. It currently contains:
+- An OpenXR startup script that attempts to initialize the OpenXR interface.
 - An XR origin with a headset camera and left/right controller nodes.
 - A simple floor visual and collision surface.
 - A player-rig script that checks that its tracking nodes are connected.
+- A first-pass arm-swing locomotion prototype attached beneath the XR origin.
 
-No arm-swing locomotion or multiplayer is implemented yet. Those are later stages after tracking is confirmed.
+## Validation status
+
+The scene references and script paths have been reviewed in the repository, but the project has not yet been run successfully in Godot or tested on a Quest headset. Controller tracking, locomotion behavior, Android export, and multiplayer are not yet validated. Treat arm-swing locomotion as experimental until it has been tested on-device.

@@ -1,0 +1,12 @@
+; Engine configuration file.
+; Project Norven - Godot 4 + OpenXR starter.
+
+config_version=5
+
+[application]
+config/name="Project Norven"
+run/main_scene="res://Scenes/xr_test_scene.tscn"
+
+[rendering]
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"

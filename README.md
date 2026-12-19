@@ -1,42 +1,83 @@
 # Project Norven
 
-An original multiplayer VR movement game for Meta Quest 2, Quest 3, and Quest 3S.
+Project Norven is an original multiplayer VR movement game in development for Meta Quest 2, Quest 3, and Quest 3S.
 
-## Engine
-- Godot 4
-- OpenXR for headset and controller integration
-- GDScript for gameplay systems
-- Android / ARM64 as the standalone Quest target
+The project is moving to **Godot 4**. Unity is not the planned engine.
 
-## Project goals
-- Build an original arm-driven VR locomotion system.
-- Support standalone Meta Quest builds.
-- Keep the game, code, art, audio, maps, UI, and branding original.
-- Develop in small, testable stages with performance in mind.
+## Technology
 
-## Current status
-**Stage 0 — Godot foundation.** The repository is being migrated from an initial Unity scaffold to Godot. The first Godot project files provide a basic XR scene and OpenXR startup check. Locomotion and multiplayer are not implemented yet.
+- **Engine:** Godot 4.x
+- **VR standard:** OpenXR
+- **Gameplay language:** GDScript
+- **Quest platform:** Android / ARM64
+- **Source control:** Git and GitHub
 
-## Repository layout
-- `Scenes` — Godot scenes
-- `Scripts/XR` — XR startup and player-rig scripts
-- `Documentation` — setup notes and development plan
-- `project.godot` — Godot project configuration
+## Vision
+
+Project Norven aims to include:
+
+- Original arm-driven VR locomotion.
+- Comfortable, responsive headset and controller tracking.
+- Multiplayer sessions and player interactions.
+- Original maps, characters, art, audio, UI, and branding.
+- Performance suitable for standalone Quest headsets.
+
+All game systems and creative assets will be developed independently. Project Norven will not use Gorilla Tag's proprietary code, branding, assets, or online services.
+
+## Development status
+
+**Early setup / engine migration.** This repository is being prepared for Godot 4 and OpenXR. The game is not yet a playable VR build. Core systems such as the XR player rig, arm-driven movement, networking, maps, and menus still need to be implemented and tested.
+
+## Planned project structure
+
+```text
+Project-Norven/
+├── Assets/
+│   ├── Audio/
+│   ├── Materials/
+│   └── Models/
+├── Documentation/
+│   ├── PROJECT_PLAN.md
+│   └── GODOT_SETUP.md
+├── Scenes/
+│   ├── Player/
+│   └── World/
+├── Scripts/
+│   ├── Player/
+│   ├── Movement/
+│   └── Multiplayer/
+├── project.godot
+└── README.md
+```
+
+Folders and files will be added as their systems are created.
 
 ## Getting started
+
 1. Install a compatible Godot 4 release on a supported computer or hosted development environment.
-2. Install the Godot OpenXR vendors/features needed for your Quest setup, following the current Godot XR documentation.
-3. Open this repository's `project.godot` in Godot.
-4. Configure Android export support and the OpenXR Android runtime settings.
-5. Test tracking and comfort on a Quest headset before adding movement.
+2. Install and configure the Godot OpenXR support required for Android/Meta Quest.
+3. Open the project's `project.godot` file in Godot.
+4. Configure the Android export templates, SDK, and Quest OpenXR settings.
+5. Test headset tracking and controller input before implementing locomotion.
+6. Test each movement change on a headset and check comfort and performance.
 
-## Target platform
-- Meta Quest 2, Quest 3, and Quest 3S
-- Android / ARM64
-- OpenXR
+For current setup details, see the [official Godot documentation](https://docs.godotengine.org/) and [Godot OpenXR documentation](https://docs.godotengine.org/en/stable/tutorials/xr/setting_up_xr.html).
 
-## Important
-This is an independent VR project. It uses original branding, code, assets, maps, audio, and online services. It does not use Gorilla Tag branding, proprietary assets, servers, or code.
+## Target devices
 
-## Build note
-GitHub stores the project files but does not itself run Godot or export a Quest APK. A compatible Godot build environment and actual headset testing are still required.
+- Meta Quest 2
+- Meta Quest 3
+- Meta Quest 3S
+
+## Building
+
+GitHub stores and versions the source files; it does not automatically run Godot or create a Quest APK. Exporting requires a compatible Godot environment with Android export tools configured. The resulting build must be tested on real Quest hardware.
+
+A Chromebook can be used to edit and manage the repository through browser-based tools, but it may not be able to run the full Godot editor or export workflow locally. A compatible hosted build environment or another supported computer may be needed.
+
+## Project principles
+
+- Keep the game original and independently developed.
+- Prefer readable, maintainable scripts and small development steps.
+- Test performance on the target Quest devices.
+- Prioritize player comfort, reliable tracking, and stable multiplayer.

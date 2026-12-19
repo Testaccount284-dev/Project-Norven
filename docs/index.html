@@ -139,11 +139,14 @@
     const vrButton = VRButton.createButton(renderer);
     document.body.appendChild(vrButton);
     renderer.xr.addEventListener('sessionstart', () => {
-      status.textContent = 'VR active — arm-swing movement enabled.';
+      status.textContent = 'VR active — settling into grounded arm-swing stance.';
       document.querySelector('#help').textContent = 'Keep your hands near the floor. Sweep them backward to push forward; bring them forward again to reset. The view stays level to avoid a sudden forced drop.';
       previousHandsReady = false;
+      fallProgress = 0;
     });
     renderer.xr.addEventListener('sessionend', () => {
+      playerRig.position.y = 0;
+      fallProgress = 1;
       status.textContent = 'VR session ended. Desktop preview is ready.';
     });
 
@@ -174,15 +177,24 @@
 
     const handPrevious = [new THREE.Vector3(), new THREE.Vector3()];
     let previousHandsReady = false;
-    const floorContactHeight = 0.38; // forgiving contact zone above the floor
+    const floorContactHeight = 1.08; // controller height in the lowered spawn stance
     const movementScale = 3.6;
     const maxMoveSpeed = 2.4; // metres per second
     const handDeadzone = 0.012;
+    let fallProgress = 1;
+    const groundedRigOffset = -0.72; // lower the tracked viewpoint smoothly into a crouched, grounded stance
+    const fallDuration = 1.6;
 
     const clock = new THREE.Clock();
     function animate() {
       const dt = Math.min(clock.getDelta(), 0.05);
       if (renderer.xr.isPresenting) {
+        // Smoothly lower the whole tracked rig after entering VR, rather than snapping the view.
+        if (fallProgress < 1) {
+          fallProgress = Math.min(1, fallProgress + dt / fallDuration);
+          const eased = fallProgress * fallProgress * (3 - 2 * fallProgress);
+          playerRig.position.y = groundedRigOffset * eased;
+        }
         armMeshes.forEach(arm => arm.visible = true);
         // Use controller positions relative to the rig to avoid movement feedback.
         const handPositions = controllers.map(controller => controller.position.clone());
@@ -190,6 +202,7 @@
           updateArm(i, position);
           const touchingFloor = position.y <= floorContactHeight;
           contactRings[i].position.x = position.x;
+          contactRings[i].position.y = -0.03 - playerRig.position.y + 0.014;
           contactRings[i].position.z = position.z;
           contactRings[i].material.opacity = touchingFloor ? 0.9 : 0.0;
         });

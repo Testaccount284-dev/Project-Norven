@@ -4,6 +4,8 @@
 - [x] Create repository and project documentation
 - [x] Choose Godot 4 + OpenXR as the engine/runtime direction
 - [x] Add a minimal Godot project configuration and XR test scene
+- [x] Add Godot setup documentation and initial source folders
+- [x] Add XR rig node references and a simple tracking-test environment
 - [ ] Open and validate the project in Godot
 - [ ] Configure Android export templates and Quest OpenXR settings
 

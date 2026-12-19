@@ -38,7 +38,10 @@
     scene.fog = new THREE.Fog(0x080b12, 18, 48);
 
     const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 100);
+    const playerRig = new THREE.Group();
+    scene.add(playerRig);
     camera.position.set(0, 1.65, 6);
+    playerRig.add(camera);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
     renderer.setSize(innerWidth, innerHeight);
@@ -94,7 +97,7 @@
         new THREE.MeshStandardMaterial({ color: i === 0 ? 0x58c8ff : 0xff6b82, emissive: i === 0 ? 0x082b45 : 0x45101d })
       );
       controller.add(marker);
-      scene.add(controller);
+      playerRig.add(controller);
       controllers.push(controller);
       handSpheres.push(marker);
     }
@@ -102,8 +105,9 @@
     const vrButton = VRButton.createButton(renderer);
     document.body.appendChild(vrButton);
     renderer.xr.addEventListener('sessionstart', () => {
-      status.textContent = 'VR session active — checking headset and controller tracking.';
-      document.querySelector('#help').textContent = 'Look around the arena. Blue and red markers represent the two controllers when tracked.';
+      status.textContent = 'VR active — arm-swing movement enabled.';
+      document.querySelector('#help').textContent = 'Keep a controller below hip height, then sweep it backward to push yourself forward. You do not need to touch the floor. Use small, comfortable movements.';
+      previousHandsReady = false;
     });
     renderer.xr.addEventListener('sessionend', () => {
       status.textContent = 'VR session ended. Desktop preview is ready.';
@@ -134,10 +138,40 @@
       status.textContent = '3D scene ready — WebXR is not available in this browser.';
     }
 
+    const handPrevious = [new THREE.Vector3(), new THREE.Vector3()];
+    let previousHandsReady = false;
+    const handHeightThreshold = 1.0; // metres above the floor
+    const movementScale = 1.8;
+    const maxMovePerFrame = 0.12;
+
     const clock = new THREE.Clock();
     function animate() {
       const dt = Math.min(clock.getDelta(), 0.05);
-      if (!renderer.xr.isPresenting) {
+      if (renderer.xr.isPresenting) {
+        // Controller poses are measured in the rig's local space, so moving
+        // the rig does not feed back into the next hand-motion sample.
+        const handPositions = controllers.map(controller => controller.position.clone());
+        if (!previousHandsReady) {
+          handPositions.forEach((p, i) => handPrevious[i].copy(p));
+          previousHandsReady = true;
+        } else {
+          const push = new THREE.Vector3();
+          handPositions.forEach((p, i) => {
+            const delta = p.clone().sub(handPrevious[i]);
+            handPrevious[i].copy(p);
+            if (p.y < handHeightThreshold) {
+              push.x += delta.x;
+              push.z += delta.z;
+            }
+          });
+          // Push against an imaginary floor: moving hands backward moves
+          // the player forward. Clamp each frame to avoid sudden jumps.
+          const step = new THREE.Vector3(-push.x, 0, -push.z).multiplyScalar(movementScale);
+          if (step.length() > maxMovePerFrame) step.setLength(maxMovePerFrame);
+          playerRig.position.add(step);
+        }
+      } else {
+        previousHandsReady = false;
         const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
         const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
         const move = new THREE.Vector3();

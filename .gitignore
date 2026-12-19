@@ -1,34 +1,23 @@
-# Unity generated folders
-[Ll]ibrary/
-[Tt]emp/
-[Oo]bj/
-[Bb]uild/
-[Bb]uilds/
-[Ll]ogs/
-[Uu]ser[Ss]ettings/
+# Godot generated files
+.godot/
+.import/
+.export/
 
-# IDE and editor files
-.vs/
-.idea/
-.vscode/
-*.csproj
-*.sln
-*.suo
-*.user
-*.userprefs
-*.pidb
-*.booproj
-*.svd
-
-# Unity crash and profiler files
-sysinfo.txt
-MemoryCaptures/
-
-# Android build output
+# Exported builds
+/build/
+/dist/
 *.apk
 *.aab
-*.aar
+*.ipa
+*.exe
+*.app
 
-# OS files
+# IDE/editor files
+.vscode/
+.idea/
+*.tmp
+*.bak
 .DS_Store
 Thumbs.db
+
+# Keep source assets, scenes, scripts, and project configuration in Git.
